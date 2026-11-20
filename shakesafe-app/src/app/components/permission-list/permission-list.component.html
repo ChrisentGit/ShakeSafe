@@ -1,0 +1,80 @@
+@for (p of permissions.statuses(); track p.id) {
+  <ion-card>
+    <ion-card-header>
+      <div class="perm-head">
+        <ion-icon [name]="p.icon" color="primary" aria-hidden="true"></ion-icon>
+        <ion-card-title>{{ p.title }}</ion-card-title>
+      </div>
+      <ion-card-subtitle>{{ p.runtime ? 'Runtime (dangerous) permission' : 'No runtime permission' }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p>{{ p.reason }}</p>
+      <ion-chip [color]="chipColor(p.state)">{{ chipLabel(p.state) }}</ion-chip>
+      @if (p.simulated) {
+        <ion-chip color="warning">Simulated (browser)</ion-chip>
+      }
+
+      @if (p.runtime && (p.state === 'not-asked' || (p.state === 'denied' && !p.permanentlyDenied))) {
+        <ion-button expand="block" (click)="allow(p)">Allow</ion-button>
+      }
+
+      @if (p.state === 'denied') {
+        <p class="hint">{{ deniedHelp(p.id) }}</p>
+        @if (p.permanentlyDenied) {
+          <p class="hint">
+            Android won't ask again. To enable it: Settings → Apps → ShakeSafe → Permissions →
+            {{ p.title }} → Allow.
+          </p>
+        }
+        @if (isCordova) {
+          <ion-button expand="block" fill="outline" (click)="openSettings()">Open app settings</ion-button>
+        }
+      }
+    </ion-card-content>
+  </ion-card>
+}
+
+@if (isCordova) {
+  <ion-card>
+    <ion-card-header>
+      <div class="perm-head">
+        <ion-icon name="layers" color="primary" aria-hidden="true"></ion-icon>
+        <ion-card-title>Display over other apps (optional)</ion-card-title>
+      </div>
+      <ion-card-subtitle>Special permission, set in Android Settings</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p>
+        Android 10+ blocks apps from opening themselves from the background. Allowing this lets a
+        background shake bring the SOS countdown straight onto the screen. Without it you get a
+        high-priority notification to tap instead.
+      </p>
+      <ion-button expand="block" fill="outline" (click)="allowOverlay()">Open "Display over other apps"</ion-button>
+    </ion-card-content>
+  </ion-card>
+}
+
+@if (showInstallTime()) {
+  <ion-list inset>
+    <ion-list-header>
+      <ion-label>Install-time (normal) permissions</ion-label>
+    </ion-list-header>
+    @for (perm of installTime; track perm.name) {
+      <ion-item>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ perm.name }}</h3>
+          <p>{{ perm.reason }}</p>
+        </ion-label>
+        <ion-note slot="end" color="success">Auto</ion-note>
+      </ion-item>
+    }
+    <ion-item lines="none">
+      <ion-label class="ion-text-wrap">
+        <p>
+          Not requested on purpose (least privilege): SEND_SMS, CALL_PHONE, READ_CONTACTS, CAMERA.
+          ShakeSafe opens your SMS app and dialer pre-filled instead.
+        </p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+}

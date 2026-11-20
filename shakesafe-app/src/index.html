@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>ShakeSafe</title>
+
+  <!--
+    Cordova-readiness: "./" (not "/") so every asset path is RELATIVE.
+    Inside the APK the files are served from https://localhost/ by Cordova's
+    WebViewAssetLoader; a relative base works there and in `ionic serve`.
+  -->
+  <base href="./" />
+
+  <!--
+    SECURITY (class topic): Content-Security-Policy.
+    - default-src 'self'      : only load things that ship inside the APK.
+    - script-src 'self'       : no inline scripts, no eval, no remote scripts, so an
+                                injected <script> (XSS) would not run.
+    - style-src 'unsafe-inline': Ionic/Angular inject component styles at runtime.
+    - img-src data:           : Ionicons are registered as data: SVG URLs.
+    - connect-src 'self'      : the app has no backend and calls no remote API.
+    `gap:` is only needed on iOS, so it is NOT added (Android-only app).
+  -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+
+  <meta name="color-scheme" content="light dark" />
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-tap-highlight" content="no" />
+  <meta name="theme-color" content="#b71c1c" />
+
+  <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+</head>
+
+<body>
+  <app-root></app-root>
+
+  <!--
+    cordova.js is NOT in this project: Cordova injects it into the APK at build
+    time. In `ionic serve` this request 404s; that is expected and harmless.
+    It must load before the Angular bundle (module scripts are deferred, so it does).
+  -->
+  <script src="cordova.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,87 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>ShakeSafe</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goPermissions()" aria-label="Permissions">
+        <ion-icon slot="icon-only" name="key-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="goAbout()" aria-label="About">
+        <ion-icon slot="icon-only" name="information-circle"></ion-icon>
+      </ion-button>
+      <ion-button (click)="lockNow()" aria-label="Lock now">
+        <ion-icon slot="icon-only" name="lock-closed"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card [class.armed]="settings.prefs().armed">
+    <ion-card-content>
+      <ion-toggle
+        [checked]="settings.prefs().armed"
+        (ionChange)="toggleArmed($event.detail.checked)"
+        justify="space-between"
+      >
+        <strong>Shake detection</strong><br />
+        <span class="hint">{{ settings.prefs().armed ? 'Armed: 3 hard shakes start an SOS' : 'Disarmed' }}</span>
+      </ion-toggle>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="sos-wrap">
+    <button class="sos-button" type="button" (click)="sos()" aria-label="Start SOS now">
+      SOS
+    </button>
+    <p class="hint">Tap for a manual SOS. A {{ settings.prefs().countdownSeconds }}-second countdown lets you cancel.</p>
+  </div>
+
+  @if (!isCordova) {
+    <ion-button expand="block" fill="outline" (click)="simulateShake()">
+      <ion-icon slot="start" name="phone-portrait" aria-hidden="true"></ion-icon>
+      Simulate shake (browser testing)
+    </ion-button>
+  }
+
+  @if (contacts.count() === 0) {
+    <ion-card class="tinted-card">
+      <ion-card-content>
+        <p><ion-icon name="warning" color="warning" aria-hidden="true"></ion-icon> No emergency contacts yet. SOS can still open Maps and Share.</p>
+        <ion-button expand="block" (click)="goContacts()">
+          <ion-icon slot="start" name="person-add" aria-hidden="true"></ion-icon>
+          Add contacts
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Status</ion-card-title>
+    </ion-card-header>
+    <ion-list lines="full">
+      <ion-item>
+        <ion-label>Shake detection</ion-label>
+        <ion-note slot="end" [color]="shake.armed() ? 'success' : 'medium'">
+          {{ shake.armed() ? 'Listening' : 'Off' }}
+        </ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Sensor</ion-label>
+        <ion-note slot="end">{{ sensorText() }}</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Background listening</ion-label>
+        <ion-note slot="end">{{ backgroundText() }}</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Emergency contacts</ion-label>
+        <ion-note slot="end">{{ contacts.count() }} / {{ maxContacts }}</ion-note>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label>Last location fix</ion-label>
+        <ion-note slot="end">{{ lastFixText() }}</ion-note>
+      </ion-item>
+    </ion-list>
+  </ion-card>
+</ion-content>

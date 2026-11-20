@@ -1,0 +1,74 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>ShakeSafe</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="lock-wrap">
+    <ion-icon class="lock-icon" name="lock-closed" color="primary" aria-hidden="true"></ion-icon>
+    <h1>{{ title() }}</h1>
+
+    @if (mode() === 'create') {
+      <p class="hint">
+        Choose a 4–6 digit PIN. It encrypts your emergency contacts on this phone.
+        ShakeSafe never stores the PIN itself, so don't forget it.
+      </p>
+    }
+    @if (mode() === 'confirm') {
+      <p class="hint">Type the same PIN again.</p>
+    }
+
+    @if (!cryptoOk) {
+      <ion-card color="danger">
+        <ion-card-content>
+          This browser has no Web Crypto support (needs https or localhost). Encryption is unavailable.
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <form (ngSubmit)="submit()">
+      <ion-input
+        class="pin-input"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        [maxlength]="6"
+        fill="outline"
+        label="PIN"
+        labelPlacement="floating"
+        name="pin"
+        [(ngModel)]="pin"
+        [disabled]="lockoutSeconds() > 0"
+      ></ion-input>
+
+      @if (error()) {
+        <ion-text color="danger"><p class="error" role="alert">{{ error() }}</p></ion-text>
+      }
+      @if (lockoutSeconds() > 0) {
+        <ion-text color="danger"><p class="error">Try again in {{ lockoutSeconds() }} s.</p></ion-text>
+      }
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="big-button"
+        [disabled]="lockoutSeconds() > 0 || !cryptoOk"
+      >
+        {{ mode() === 'enter' ? 'Unlock' : mode() === 'create' ? 'Next' : 'Create PIN' }}
+      </ion-button>
+    </form>
+
+    @if (mode() === 'confirm') {
+      <ion-button fill="clear" expand="block" (click)="restart()">Start over</ion-button>
+    }
+    @if (mode() === 'enter') {
+      <ion-button fill="clear" expand="block" color="medium" (click)="forgotPin()">Forgot PIN?</ion-button>
+    }
+
+    <ion-button expand="block" color="danger" class="big-button emergency" (click)="emergency()">
+      <ion-icon slot="start" name="alert-circle" aria-hidden="true"></ion-icon>
+      Emergency SOS (no PIN needed)
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: Android draws notification icons as a white silhouette,
+     so the "!" is cut out of the shield (evenOdd fill). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M50,6 L87,19 L87,47 C87,72 70,87 50,95 C30,87 13,72 13,47 L13,19 Z M44.5,29.5 A5.5,5.5 0 0 1 55.5,29.5 L53.8,64 L46.2,64 Z M44,74 A6,6 0 1 0 56,74 A6,6 0 1 0 44,74 Z" />
+</vector>

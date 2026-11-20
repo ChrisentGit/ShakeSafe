@@ -1,0 +1,68 @@
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* Dark mode follows the phone's system setting */
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* ---------- ShakeSafe shared styles ---------- */
+
+ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+}
+
+ion-toolbar ion-button,
+ion-toolbar ion-back-button {
+  --color: var(--ion-color-primary-contrast);
+}
+
+ion-card {
+  border-radius: 14px;
+}
+
+.hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.error-text {
+  color: var(--ion-color-danger);
+  font-size: 0.85rem;
+  padding: 4px 16px 0;
+  display: block;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 56px;
+    margin-bottom: 8px;
+  }
+}
+
+.tinted-card {
+  --background: var(--ss-surface-tint);
+}
+
+/* Big touch targets for anything used in a panic */
+.big-button {
+  min-height: 56px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}

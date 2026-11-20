@@ -1,0 +1,47 @@
+// ShakeSafe theme: dark red / white "safety" palette.
+// https://ionicframework.com/docs/theming/colors
+
+:root {
+  --ion-color-primary: #b71c1c;
+  --ion-color-primary-rgb: 183, 28, 28;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #a11919;
+  --ion-color-primary-tint: #be3333;
+
+  --ion-color-danger: #d50000;
+  --ion-color-danger-rgb: 213, 0, 0;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #bb0000;
+  --ion-color-danger-tint: #d91a1a;
+
+  --ion-color-success: #2e7d32;
+  --ion-color-success-rgb: 46, 125, 50;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #286e2c;
+  --ion-color-success-tint: #438a47;
+
+  --ion-color-warning: #ef6c00;
+  --ion-color-warning-rgb: 239, 108, 0;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #d25f00;
+  --ion-color-warning-tint: #f17b1a;
+
+  --ss-surface-tint: #fdecea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ion-color-primary: #ef5350;
+    --ion-color-primary-rgb: 239, 83, 80;
+    --ion-color-primary-contrast: #ffffff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #d24946;
+    --ion-color-primary-tint: #f16462;
+
+    --ss-surface-tint: #3a1515;
+  }
+}

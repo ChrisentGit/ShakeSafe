@@ -1,0 +1,60 @@
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.axis-card {
+  margin: 0;
+  text-align: center;
+
+  ion-card-header {
+    padding-bottom: 4px;
+  }
+
+  ion-card-content {
+    padding: 0 8px 12px;
+  }
+}
+
+.value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ion-text-color);
+}
+
+.bar {
+  position: relative;
+  height: 10px;
+  margin: 8px 0 4px;
+  border-radius: 5px;
+  background: rgba(var(--ion-color-medium-rgb), 0.25);
+  overflow: hidden;
+
+  &.big {
+    height: 14px;
+  }
+
+  .fill {
+    height: 100%;
+    background: var(--ion-color-primary);
+    transition: width 0.1s linear;
+
+    &.neg {
+      background: var(--ion-color-warning);
+    }
+
+    &.hot {
+      background: var(--ion-color-danger);
+    }
+  }
+
+  .marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ion-text-color);
+  }
+}

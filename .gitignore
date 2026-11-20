@@ -1,0 +1,38 @@
+# ---- Dependencies ----
+node_modules/
+
+# ---- Angular / Ionic build output ----
+shakesafe-app/dist/
+shakesafe-app/.angular/
+shakesafe-app/www/
+shakesafe-app/coverage/
+
+# ---- Cordova generated (restored by `cordova prepare` from package.json/config.xml) ----
+shakesafe-cordova/platforms/
+shakesafe-cordova/plugins/
+# build output copied from shakesafe-app/dist/browser by build-apk.ps1
+shakesafe-cordova/www/
+
+# ---- Signing: NEVER commit keystores or passwords ----
+*.keystore
+*.jks
+keystore.properties
+release-signing.properties
+
+# ---- Built packages ----
+*.apk
+*.aab
+*.idsig
+
+# ---- JDK downloaded into the workspace by VS Code's Java extension (369 MB) ----
+oracleJdk-*/
+
+# ---- Logs / OS / editors ----
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

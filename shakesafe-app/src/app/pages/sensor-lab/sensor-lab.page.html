@@ -1,0 +1,105 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Sensor Lab</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding-vertical">
+  <div class="ion-padding-horizontal controls">
+    <ion-button color="success" (click)="start()" [disabled]="running()">
+      <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>
+      Start
+    </ion-button>
+    <ion-button color="danger" (click)="stop()" [disabled]="!running()">
+      <ion-icon slot="start" name="stop" aria-hidden="true"></ion-icon>
+      Stop
+    </ion-button>
+    <ion-button fill="outline" color="medium" (click)="reset()">Reset</ion-button>
+  </div>
+  <p class="ion-padding-horizontal hint">
+    Source:
+    @switch (accel.source()) {
+      @case ('cordova') { cordova-plugin-device-motion (watchAcceleration, 100 ms) }
+      @case ('devicemotion') { W3C devicemotion event }
+      @case ('none') { No sensor (desktop browser). Use "Simulate shake". }
+      @default { stopped }
+    }
+  </p>
+
+  <ion-grid>
+    <ion-row>
+      @for (a of axes(); track a.label) {
+        <ion-col size="4">
+          <ion-card class="axis-card">
+            <ion-card-header>
+              <ion-card-subtitle>{{ a.hint }}</ion-card-subtitle>
+              <ion-card-title>{{ a.label }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="value">{{ a.value.toFixed(2) }}</div>
+              <div class="bar" aria-hidden="true">
+                <div class="fill" [class.neg]="a.value < 0" [style.width.%]="barWidth(a.value)"></div>
+              </div>
+              <small>m/s²</small>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>√(x² + y² + z²) — about 9.81 when still</ion-card-subtitle>
+      <ion-card-title>Magnitude {{ magnitude() | number: '1.2-2' }} m/s²</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="bar big" aria-hidden="true">
+        <div class="fill" [style.width.%]="barWidth(magnitude() / 2)"></div>
+      </div>
+      <p>
+        Shake force |magnitude − 9.81| = <strong>{{ force() | number: '1.2-2' }}</strong>
+        (counts as a shake above <strong>{{ threshold() }}</strong>)
+      </p>
+      <div class="bar" aria-hidden="true">
+        <div class="fill" [class.hot]="force() >= threshold()" [style.width.%]="barWidth(force())"></div>
+        <div class="marker" [style.left.%]="barWidth(threshold())"></div>
+      </div>
+      <p class="hint">Peak force this session: {{ peakForce() | number: '1.2-2' }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Shakes: {{ shakeCount() }}</ion-card-title>
+      <ion-card-subtitle>
+        Last shake at:
+        {{ lastShakeAt() ? lastShakeAt()!.toLocaleTimeString() : '—' }}
+        · SOS patterns (3 in 1.5 s): {{ wouldTrigger() }}
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p>Sensitivity (applies to the real shake detection too):</p>
+      <ion-segment [value]="settings.prefs().sensitivity" (ionChange)="setSensitivity($event.detail.value)">
+        <ion-segment-button value="low"><ion-label>Low</ion-label></ion-segment-button>
+        <ion-segment-button value="medium"><ion-label>Medium</ion-label></ion-segment-button>
+        <ion-segment-button value="high"><ion-label>High</ion-label></ion-segment-button>
+      </ion-segment>
+      <p class="hint">Low needs a harder shake (force 18). High triggers more easily (force 10).</p>
+      @if (!isCordova) {
+        <ion-button expand="block" fill="outline" (click)="simulate()">Simulate shake</ion-button>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="tinted-card">
+    <ion-card-content>
+      <p>
+        <ion-icon name="battery-half" aria-hidden="true"></ion-icon>
+        <strong>Battery note:</strong> continuous sensing drains the battery. Stop the sensor when you
+        don't need it. ShakeSafe stops it automatically when you leave this page, and only listens
+        while shake detection is armed.
+      </p>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

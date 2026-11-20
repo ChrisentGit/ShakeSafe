@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ splash icon: white shield with a red "!" on the red splash background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:translateX="94"
+        android:translateY="94"
+        android:scaleX="1.0"
+        android:scaleY="1.0">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M50,6 L87,19 L87,47 C87,72 70,87 50,95 C30,87 13,72 13,47 L13,19 Z" />
+        <path
+            android:fillColor="#FFB71C1C"
+            android:pathData="M44.5,29.5 A5.5,5.5 0 0 1 55.5,29.5 L53.8,64 L46.2,64 Z M44,74 A6,6 0 1 0 56,74 A6,6 0 1 0 44,74 Z" />
+    </group>
+</vector>

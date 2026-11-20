@@ -1,0 +1,106 @@
+<ion-header>
+  <ion-toolbar color="danger">
+    <ion-title>SOS</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (phase() === 'countdown') {
+    <div class="countdown" role="timer" aria-live="assertive">
+      <svg viewBox="0 0 200 200" class="ring" aria-hidden="true">
+        <circle cx="100" cy="100" r="90" class="ring-bg"></circle>
+        <circle
+          cx="100"
+          cy="100"
+          r="90"
+          class="ring-fg"
+          [attr.stroke-dasharray]="ring"
+          [attr.stroke-dashoffset]="dashOffset()"
+        ></circle>
+      </svg>
+      <div class="count">{{ remaining() }}</div>
+    </div>
+    <h2 class="ion-text-center">Sending SOS in {{ remaining() }} s</h2>
+    <p class="ion-text-center hint">Shake detected or SOS pressed. Cancel if this was a mistake.</p>
+    <ion-button expand="block" color="dark" class="cancel-button" (click)="cancel()">
+      <ion-icon slot="start" name="close-circle" aria-hidden="true"></ion-icon>
+      CANCEL
+    </ion-button>
+  }
+
+  @if (phase() === 'locating') {
+    <h2 class="ion-text-center">Getting your location…</h2>
+  }
+
+  @if (phase() === 'ready') {
+    <ion-card class="tinted-card">
+      <ion-card-header>
+        <ion-card-title>Your SOS message</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <!-- Plain interpolation: Angular escapes it, so nothing in it can run as HTML. -->
+        <p class="message">{{ message() }}</p>
+        <p class="hint">{{ locationNote() }}</p>
+        @if (result()?.permissionDenied) {
+          <p class="hint">
+            To include your location next time: Settings → Apps → ShakeSafe → Permissions → Location → Allow.
+          </p>
+        }
+        @if (result()?.source !== 'gps') {
+          <ion-button fill="outline" size="small" (click)="retryLocation()">Retry location</ion-button>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    @if (!storage.hasKey()) {
+      <ion-card>
+        <ion-card-content>
+          <p>
+            <ion-icon name="warning" color="warning" aria-hidden="true"></ion-icon>
+            Your contacts are encrypted and ShakeSafe hasn't been unlocked since it started, so it
+            can't read them. Use Share or Maps below, or call 911.
+          </p>
+        </ion-card-content>
+      </ion-card>
+    } @else if (contacts.count() === 0) {
+      <ion-card>
+        <ion-card-content>
+          <p>No emergency contacts yet. You can still open Maps or Share.</p>
+          <ion-button fill="outline" expand="block" (click)="goContacts()">
+            <ion-icon slot="start" name="person-add" aria-hidden="true"></ion-icon>
+            Add contacts
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <div class="actions">
+      <ion-button expand="block" class="big-button" color="danger" [disabled]="contacts.count() === 0" (click)="textAll()">
+        <ion-icon slot="start" name="chatbubbles" aria-hidden="true"></ion-icon>
+        Text all contacts ({{ contacts.count() }})
+      </ion-button>
+      @if (contacts.count() > 1) {
+        <ion-button expand="block" fill="clear" size="small" (click)="textAll(true)">
+          SMS app didn't add everyone? Text primary only
+        </ion-button>
+      }
+
+      <ion-button expand="block" class="big-button" color="primary" [disabled]="!contacts.primary()" (click)="callPrimary()">
+        <ion-icon slot="start" name="call" aria-hidden="true"></ion-icon>
+        Call {{ contacts.primary()?.name ?? 'primary contact' }}
+      </ion-button>
+
+      <ion-button expand="block" class="big-button" color="medium" [disabled]="!result()?.fix" (click)="openMaps()">
+        <ion-icon slot="start" name="map" aria-hidden="true"></ion-icon>
+        Open my location in Maps
+      </ion-button>
+
+      <ion-button expand="block" class="big-button" color="medium" (click)="share()">
+        <ion-icon slot="start" name="share-social" aria-hidden="true"></ion-icon>
+        Share location…
+      </ion-button>
+
+      <ion-button expand="block" fill="outline" (click)="done()">Done</ion-button>
+    </div>
+  }
+</ion-content>

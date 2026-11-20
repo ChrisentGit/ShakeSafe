@@ -1,0 +1,9 @@
+﻿# Browsers ShakeSafe targets. The APK runs in Android System WebView (Chrome),
+# which auto-updates from the Play Store. Kept within Angular's supported range:
+# https://angular.dev/reference/versions#browser-support
+last 2 Chrome versions
+last 2 ChromeAndroid versions
+last 2 Firefox versions
+last 2 Edge versions
+last 2 Safari major versions
+last 2 iOS major versions

@@ -1,0 +1,116 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Emergency contacts</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="startAdd()" [disabled]="!canAdd() || editing() !== null" aria-label="Add contact">
+        <ion-icon slot="icon-only" name="person-add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding-vertical">
+  @if (editing() !== null) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ editing() === 'new' ? 'Add contact' : 'Edit contact' }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <ion-input
+            formControlName="name"
+            label="Name"
+            labelPlacement="floating"
+            fill="outline"
+            [maxlength]="nameMax"
+            [counter]="true"
+            autocomplete="off"
+          ></ion-input>
+          @if (form.controls.name.touched && form.controls.name.errors; as e) {
+            <span class="error-text" role="alert">
+              @if (e['required']) { Name is required. }
+              @if (e['nameTooLong'] || e['maxlength']) { Name must be at most {{ nameMax }} characters. }
+              @if (e['nameChars']) { Use letters, spaces and . ' - only. }
+            </span>
+          }
+
+          <ion-input
+            class="mobile"
+            formControlName="mobile"
+            type="tel"
+            inputmode="tel"
+            label="PH mobile number"
+            labelPlacement="floating"
+            fill="outline"
+            placeholder="09171234567"
+            [maxlength]="17"
+            autocomplete="off"
+            helperText="09XXXXXXXXX or +639XXXXXXXXX"
+          ></ion-input>
+          @if (form.controls.mobile.touched && form.controls.mobile.errors; as e) {
+            <span class="error-text" role="alert">
+              @if (e['required']) { Mobile number is required. }
+              @if (e['phMobile']) { Enter a PH mobile number like 09171234567 or +639171234567. }
+            </span>
+          }
+
+          <ion-toggle formControlName="primary" justify="space-between" class="primary-toggle">
+            Primary contact (the one "Call" dials)
+          </ion-toggle>
+
+          <div class="form-buttons">
+            <ion-button type="button" fill="outline" color="medium" (click)="cancelEdit()">Cancel</ion-button>
+            <ion-button type="submit" [disabled]="saving()">Save</ion-button>
+          </div>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  @if (contacts.count() === 0 && editing() === null) {
+    <div class="empty-state">
+      <ion-icon name="people" aria-hidden="true"></ion-icon>
+      <h2>No emergency contacts yet</h2>
+      <p>Add up to {{ max }} people who should get your SOS text.</p>
+      <ion-button (click)="startAdd()">
+        <ion-icon slot="start" name="person-add" aria-hidden="true"></ion-icon>
+        Add your first contact
+      </ion-button>
+    </div>
+  }
+
+  @if (contacts.count() > 0) {
+    <ion-list inset>
+      @for (c of contacts.contacts(); track c.id) {
+        <ion-item>
+          <ion-label>
+            <!-- Interpolation escapes HTML: a name can never become markup. -->
+            <h2>
+              {{ c.name }}
+              @if (c.primary) {
+                <ion-badge color="primary">Primary</ion-badge>
+              }
+            </h2>
+            <p>{{ displayMobile(c.mobile) }}</p>
+          </ion-label>
+          <ion-buttons slot="end">
+            @if (!c.primary) {
+              <ion-button (click)="makePrimary(c)" aria-label="Make primary">
+                <ion-icon slot="icon-only" name="star-outline"></ion-icon>
+              </ion-button>
+            }
+            <ion-button (click)="startEdit(c)" [disabled]="editing() !== null" aria-label="Edit">
+              <ion-icon slot="icon-only" name="create"></ion-icon>
+            </ion-button>
+            <ion-button color="danger" (click)="remove(c)" aria-label="Delete">
+              <ion-icon slot="icon-only" name="trash"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-item>
+      }
+    </ion-list>
+    <p class="ion-padding-horizontal hint">
+      {{ contacts.count() }} of {{ max }} contacts. Stored encrypted on this phone only.
+    </p>
+  }
+</ion-content>

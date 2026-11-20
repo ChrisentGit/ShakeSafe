@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.tolentino.shakesafe" version="1.0.0"
+    xmlns="http://www.w3.org/ns/widgets"
+    xmlns:cdv="http://cordova.apache.org/ns/1.0"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <name>ShakeSafe</name>
+    <description>
+        Personal safety app: shake your phone 3 times to start an SOS countdown, then send your
+        GPS location to your emergency contacts by SMS, call them, open Maps or share.
+    </description>
+    <author>Chrisent Dayniel P. Tolentino</author>
+
+    <content src="index.html" />
+
+    <!--
+        SECURITY: network and navigation allow-lists, kept as tight as possible.
+        - The app has no backend, so it only needs its own bundled files
+          (served by Cordova from https://localhost).
+        - Navigation inside the WebView is limited to the app itself.
+        - <allow-intent> lists the ONLY kinds of links that may be handed to other
+          apps (implicit intents). https only; plain http:// is not allowed.
+    -->
+    <access origin="https://localhost" />
+    <allow-navigation href="https://localhost/*" />
+    <allow-intent href="sms:*" />
+    <allow-intent href="tel:*" />
+    <allow-intent href="geo:*" />
+    <allow-intent href="mailto:*" />
+    <allow-intent href="https://*/*" />
+
+    <preference name="Orientation" value="portrait" />
+    <preference name="BackgroundColor" value="0xffffffff" />
+    <!-- Checked in platforms/android/cdv-gradle-config.json of cordova-android 15.1.0:
+         MIN_SDK_VERSION 24 (Android 7.0), SDK_VERSION 36 (Android 16). -->
+    <preference name="android-minSdkVersion" value="24" />
+    <preference name="android-targetSdkVersion" value="36" />
+    <!-- Required by cordova-plugin-local-notification (Kotlin code). -->
+    <preference name="GradlePluginKotlinEnabled" value="true" />
+    <!-- Android 12+ splash screen API -->
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/android/splash.xml" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#B71C1C" />
+
+    <platform name="android">
+        <!-- Launcher icon: red shield with a white "!" (legacy + adaptive). -->
+        <resource-file src="res/android/values/shakesafe_colors.xml" target="app/src/main/res/values/shakesafe_colors.xml" />
+        <icon density="mdpi" src="res/android/icon/mdpi.png" foreground="res/android/icon/mdpi-foreground.png" background="@color/shakesafe_icon_background" />
+        <icon density="hdpi" src="res/android/icon/hdpi.png" foreground="res/android/icon/hdpi-foreground.png" background="@color/shakesafe_icon_background" />
+        <icon density="xhdpi" src="res/android/icon/xhdpi.png" foreground="res/android/icon/xhdpi-foreground.png" background="@color/shakesafe_icon_background" />
+        <icon density="xxhdpi" src="res/android/icon/xxhdpi.png" foreground="res/android/icon/xxhdpi-foreground.png" background="@color/shakesafe_icon_background" />
+        <icon density="xxxhdpi" src="res/android/icon/xxxhdpi.png" foreground="res/android/icon/xxxhdpi-foreground.png" background="@color/shakesafe_icon_background" />
+
+        <!-- White status-bar icon for the "listening" and SOS notifications. -->
+        <resource-file src="res/android/drawable/ic_stat_shakesafe.xml" target="app/src/main/res/drawable/ic_stat_shakesafe.xml" />
+
+        <!--
+            PERMISSIONS (class topic). Declared here so Cordova writes them into
+            AndroidManifest.xml. LEAST PRIVILEGE: only what ShakeSafe uses.
+            Deliberately NOT requested: SEND_SMS, CALL_PHONE, READ_CONTACTS, CAMERA,
+            ACCESS_BACKGROUND_LOCATION. (The SMS app and dialer open pre-filled and
+            the user presses Send / Call themselves.)
+        -->
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <!-- DANGEROUS (runtime): precise GPS position for the Maps link in the SOS message. -->
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+            <!-- DANGEROUS (runtime): approximate network location, the fallback when GPS times out indoors. -->
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+            <!-- NORMAL (install-time): vibration pulse every second of the SOS countdown. -->
+            <uses-permission android:name="android.permission.VIBRATE" />
+            <!-- DANGEROUS (runtime, Android 13+): "ShakeSafe is listening" + background SOS notifications. -->
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <!-- NORMAL: run the background-listening foreground service (like a music player). -->
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+            <!-- NORMAL (Android 14+): every foreground service must declare a type; ours is "specialUse"
+                 (listening to the accelerometer for an SOS gesture fits no predefined type). -->
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+            <!-- NORMAL: keep the CPU awake so shake detection works with the screen off. -->
+            <uses-permission android:name="android.permission.WAKE_LOCK" />
+            <!-- SPECIAL (user enables it in Settings, optional): lets a background shake bring the
+                 SOS countdown to the front. Android 10+ blocks this otherwise. -->
+            <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+        </config-file>
+
+        <!-- Android 14+: subtype for the background-mode foreground service.
+             hooks/patch-android.js adds android:foregroundServiceType="specialUse"
+             to the service itself (the plugin adds the <service> after config.xml edits run). -->
+        <config-file target="AndroidManifest.xml"
+            parent="/manifest/application/service[@android:name='de.appplant.cordova.plugin.background.ForegroundService']">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Listens to the accelerometer for the user's emergency SOS shake gesture while the app is minimized" />
+        </config-file>
+    </platform>
+
+    <!-- Android 14 foreground-service type, crash guard, and least-privilege fixes (see the file). -->
+    <hook type="after_prepare" src="hooks/patch-android.js" />
+</widget>

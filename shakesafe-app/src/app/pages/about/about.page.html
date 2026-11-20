@@ -1,0 +1,72 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>About ShakeSafe</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding-vertical">
+  <p class="ion-padding-horizontal">
+    Shake your phone hard 3 times (or press SOS). After a short countdown you can cancel,
+    ShakeSafe gets your location and opens your SMS app, dialer, Maps or Share sheet with an
+    emergency message ready. Everything stays on this phone.
+  </p>
+
+  <ion-list inset>
+    <ion-list-header><ion-label>How your data is protected</ion-label></ion-list-header>
+    @for (m of measures; track m.measure) {
+      <ion-item>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ m.measure }}</h3>
+          <p><strong>Prevents:</strong> {{ m.threat }}</p>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <ion-list inset>
+    <ion-list-header><ion-label>Class topics demonstrated</ion-label></ion-list-header>
+    @for (t of topics; track t.topic) {
+      <ion-item>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ t.topic }}</h3>
+          <p>{{ t.where }}</p>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Device info</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="full">
+        <ion-item>
+          <ion-label>Cordova detected</ion-label>
+          <ion-note slot="end" [color]="device.cordovaDetected ? 'success' : 'warning'">
+            {{ device.cordovaDetected ? 'Yes' : 'No (browser)' }}
+          </ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Model</ion-label>
+          <ion-note slot="end">{{ device.manufacturer }} {{ device.model }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>OS version</ion-label>
+          <ion-note slot="end">{{ device.android }}</ion-note>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>Cordova version</ion-label>
+          <ion-note slot="end">{{ device.cordova }}</ion-note>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <p class="ion-padding-horizontal hint">
+    ShakeSafe v1.0 · Mobile Application Development (WMA 3) · Chrisent Dayniel P. Tolentino
+  </p>
+</ion-content>
